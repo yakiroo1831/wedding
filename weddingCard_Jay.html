@@ -11,7 +11,7 @@
 <!-- 카카오톡 미리보기 사진을 넣으려면 주소를 바꾸고 주석을 푸세요
 <meta property="og:image" content="https://아이디.github.io/wedding/og.jpg">
 -->
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;500&family=Nanum+Myeongjo:wght@400;700&family=Pinyon+Script&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;500&family=Nanum+Myeongjo:wght@400;700&family=Pinyon+Script&display=block" rel="stylesheet">
 <style>
 :root{--paper:#f7f2e7;--deep:#ebe3d0;--ink:#3d482b;--soft:#6c7357;--gold:#a5864a;--foil:linear-gradient(115deg,#8d6d34,#d9c087 45%,#9a7a3d 70%,#c7aa6c)}
 *{margin:0;padding:0;box-sizing:border-box}
@@ -166,10 +166,11 @@ em{font-style:normal;color:#b1914f;padding:0 .1em}
 .env.open .liner,.env.open .flap .o{opacity:1;transition:opacity 0s .3s}
 .env.open .flap .c{transition:opacity 0s .3s}
 .env.rise .flap{transition:opacity .8s}
+.wait #intro>*{opacity:0!important;pointer-events:none}
 @media(prefers-reduced-motion:reduce){*{transition-duration:.01s!important}.rv{opacity:1;transform:none}}
 </style>
 </head>
-<body class="locked">
+<body class="locked wait">
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
  <!-- 들꽃 한 다발: 산형화, 종꽃, 잎 -->
@@ -295,7 +296,15 @@ async function openEnv(){
  await wait(950);$('intro').remove();s.remove();
 }
 $('env').onclick=openEnv;
-if(new URLSearchParams(location.search).get('open')==='1')setTimeout(openEnv,1000);
+// 글꼴을 다 받은 뒤에 봉투 화면 표시 (최대 4초 대기)
+const txt=$('intro').textContent+'J◆2027';
+Promise.race([
+ Promise.all(["20px 'Pinyon Script'","300 16px 'Cormorant Garamond'","500 16px 'Cormorant Garamond'","400 16px 'Nanum Myeongjo'"].map(f=>document.fonts.load(f,txt))).catch(()=>{}),
+ wait(4000)
+]).then(()=>{
+ document.body.classList.remove('wait');
+ if(new URLSearchParams(location.search).get('open')==='1')setTimeout(openEnv,1000);
+});
 // 스크롤 등장
 const io=new IntersectionObserver(es=>es.forEach(x=>{if(x.isIntersecting){x.target.classList.add('on');io.unobserve(x.target)}}),{threshold:.15});
 document.querySelectorAll('.rv').forEach(el=>io.observe(el));

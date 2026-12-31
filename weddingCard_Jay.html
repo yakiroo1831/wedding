@@ -908,15 +908,15 @@ section{position:relative}
       <div class="route rv">
         <div class="route-item">
           <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5.5" y="3" width="13" height="14" rx="3"/><path d="M5.5 10.5 H18.5"/><path d="M9 14 h.01 M15 14 h.01" stroke-width="2"/><path d="M8.5 17 L6.5 21 M15.5 17 L17.5 21"/></svg>
-          <div><h3>지하철</h3><p>1·2호선 <b>신도림역</b>에서 신도림테크노마트 7층으로 오시면 됩니다.</p></div>
+          <div><h3>지하철</h3><p>1·2호선 <b>신도림역</b> 2·3번 출구<br>(테크노마트 판매동 지하 1층과 직접 연결)</p></div>
         </div>
         <div class="route-item">
           <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3" width="16" height="15" rx="2.5"/><path d="M4 10 H20"/><path d="M8 14.5 h.01 M16 14.5 h.01" stroke-width="2"/><path d="M7 18 V20.5 M17 18 V20.5"/></svg>
-          <div><h3>버스</h3><p>안내 예정</p></div>
+          <div><h3>버스</h3><p><b>지선버스</b><br>5619, 6411, 6511, 6512<br><b>간선·직행·일반버스</b><br>160, 600, 662, 10</p></div>
         </div>
         <div class="route-item">
           <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2.5"/><path d="M10 16.5 V7.5 H13.2 a2.6 2.6 0 0 1 0 5.2 H10"/></svg>
-          <div><h3>주차</h3><p>안내 예정</p></div>
+          <div><h3>주차</h3><p><b>네비게이션 주소검색</b><br>신주소 : 서울시 구로구 새말로 97, 7F<br>구주소 : 서울시 구로구 구로동 3-25 신도림테크노마트 7F</p></div>
         </div>
       </div>
     </div>
@@ -1155,7 +1155,7 @@ section{position:relative}
   $$('.copy').forEach(b => b.addEventListener('click', () => copyText(b.dataset.copy, '계좌번호가 복사되었어요')));
 
   /* map links */
-  const PLACE = encodeURIComponent('웨스턴베니비스');
+  const PLACE = encodeURIComponent('웨스턴베니비스 신도림');
   $('#mapNaver').href = 'https://map.naver.com/p/search/' + PLACE;
   $('#mapKakao').href = 'https://map.kakao.com/link/search/' + PLACE;
   const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
@@ -1250,15 +1250,25 @@ section{position:relative}
   /* share */
   const cleanUrl = location.href.split('#')[0].replace(/[?&]open=1/, '').replace(/\?$/, '');
   $('#copyLink').addEventListener('click', () => copyText(cleanUrl, '링크가 복사되었어요'));
-  $('#shareKakao').addEventListener('click', async () => {
-    const data = { title: '임재열 · 최재희 결혼합니다', text: '2027년 7월 10일 토요일 오후 1시 20분 · 웨스턴베니비스 DYNASTY HALL 7층', url: cleanUrl };
-    if (navigator.share){
-      try { await navigator.share(data); return; } catch(e){ if (e && e.name === 'AbortError') return; }
-    }
-    copyText(cleanUrl, '링크를 복사했어요 · 카카오톡에 붙여넣어 주세요');
-  });
-
-  /* music box (Web Audio, no files) */
+  /* ▼ 카카오 개발자 사이트의 JavaScript 키를 따옴표 안에 넣으세요 */
+const KAKAO_KEY = '1893d0aac5e003f8cbf14d1ac99b6e11';
+if (KAKAO_KEY){
+  const sdk = document.createElement('script');
+  sdk.src = 'https://t1.kakaocdn.net/kakao_js_sdk/2.8.1/kakao.min.js';
+  sdk.onload = () => Kakao.init(KAKAO_KEY);
+  document.head.append(sdk);
+}
+$('#shareKakao').addEventListener('click', async () => {
+  const data = { title: '임재열 · 최재희 결혼합니다', text: '2027년 7월 10일 토요일 오후 1시 20분 · 웨스턴베니비스 DYNASTY HALL 7층', url: cleanUrl };
+  if (window.Kakao && Kakao.isInitialized()){
+    Kakao.Share.sendDefault({ objectType: 'text', text: data.title + '\n' + data.text, link: { mobileWebUrl: cleanUrl, webUrl: cleanUrl }, buttonTitle: '청첩장 보기' });
+    return;
+  }
+  if (navigator.share){
+    try { await navigator.share(data); return; } catch(e){ if (e && e.name === 'AbortError') return; }
+  }
+  copyText(cleanUrl, '링크를 복사했어요 · 카카오톡에 붙여넣어 주세요');
+});/* music box (Web Audio, no files) */
   const MusicBox = (function(){
     let ctx, master, bus, timer, idx = 0, loopStart = 0, playing = false;
     const BEAT = 0.62, LOOP = 48, UP = 12;

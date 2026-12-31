@@ -9,8 +9,9 @@
 <!-- 링크 미리보기 (카카오톡 · 메신저) -->
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Jaeyeol &amp; Jaehee — The Wedding">
-<meta property="og:title" content="임재열 · 최재희 결혼합니다">
-<meta property="og:description" content="2027년 7월 10일 토요일 오후 1시 20분 · 웨스턴베니비스 DYNASTY HALL 7층">
+<meta property="og:title" content="임재열 ❤️ 최재희 결혼합니다.">
+<meta property="og:description" content="2027년 7월 10일 토요일 오후 1시 20분 · 신도림 테크노마트 7층 웨스턴베니비스 DYNASTY HALL">
+<meta property="og:image" content="https://yakiroo1831.github.io/wedding/share.jpg">
 <meta property="og:locale" content="ko_KR">
 <!-- 배포 주소가 정해지면 추가: <meta property="og:url" content="https://..."> -->
 <meta name="twitter:card" content="summary">
@@ -1261,7 +1262,17 @@ if (KAKAO_KEY){
 $('#shareKakao').addEventListener('click', async () => {
   const data = { title: '임재열 · 최재희 결혼합니다', text: '2027년 7월 10일 토요일 오후 1시 20분 · 웨스턴베니비스 DYNASTY HALL 7층', url: cleanUrl };
   if (window.Kakao && Kakao.isInitialized()){
-    Kakao.Share.sendDefault({ objectType: 'text', text: data.title + '\n' + data.text, link: { mobileWebUrl: cleanUrl, webUrl: cleanUrl }, buttonTitle: '청첩장 보기' });
+    Kakao.Share.sendDefault({
+      objectType: 'feed',
+      content: {
+        title: '임재열 ❤️ 최재희 결혼합니다.',
+        description: '2027년 7월 10일 토요일 오후 1시 20분\n신도림 테크노마트 7층 웨스턴베니비스 DYNASTY HALL',
+        imageUrl: new URL('share.jpg', cleanUrl.split('?')[0]).href,
+        imageWidth: 800, imageHeight: 500,
+        link: { mobileWebUrl: cleanUrl, webUrl: cleanUrl }
+      },
+      buttons: [{ title: '청첩장 보기', link: { mobileWebUrl: cleanUrl, webUrl: cleanUrl } }]
+    });
     return;
   }
   if (navigator.share){
